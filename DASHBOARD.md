@@ -1,0 +1,6 @@
+# AegisLink dashboard
+Copy 08_DASHBOARD.bat, dashboard_local.py and panel.html beside controller.py. Stop all other AegisLink programs. Run 08_DASHBOARD.bat. Enter D to simulate or supply your board's current LAN IP. Enter the IP explicitly for live operation. If the browser does not open, use the private URL printed by the launcher. Do not open panel.html directly or share that URL.
+
+The backend binds only to 127.0.0.1. No dependencies beyond Python 3.9+ and the existing project. Local session logs are stored under experiments. Export CSV downloads a separate snapshot. Close the server with Ctrl+C in the terminal. Closing the tab alone leaves monitoring active. Set LED OFF before stopping if desired.
+
+ACK rate counts verified replies per completed command, including automatic PINGs. Retry attempts exclude the first send of each handshake and command. LED is the last reported state. Connected time measures the current run of acknowledgements since the first successful response after a timeout. It cannot detect outages between samples. Timings include retries and any session synchronization. The chart retains 60 exchanges and excludes timeouts from latency peaks. HMAC status applies to the latest acknowledgement only.

@@ -1,0 +1,11 @@
+.link-key
+secrets.h
+*.csv
+__pycache__/
+.venv/
+*.uf2
+*.elf
+*.bin
+
+!results/**/*.csv
+!results/dashboard.csv

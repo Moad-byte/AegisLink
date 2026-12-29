@@ -1,0 +1,7 @@
+check,outcome,observations
+Valid ON and OFF,PASS,Verified LED states 1 then 0
+Modified command,CONSISTENT,"3 silent probes, unchanged sequence and verified LED 0"
+Different test key,CONSISTENT,"3 silent probes, unchanged sequence and verified LED 0"
+Stale ON,CONSISTENT,"3 silent probes, unchanged sequence and verified LED 0"
+Invalid format,CONSISTENT,"3 silent probes, unchanged sequence and verified LED 0"
+Final valid control,PASS,Verified LED states 1 then 0
