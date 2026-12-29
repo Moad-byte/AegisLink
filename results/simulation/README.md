@@ -1,4 +1,4 @@
-# AegisLink V2 | LinkRescue simulation
+# AegisLink | Simulation
 
 **30 of 30 single-loss trials received an acknowledgement on the second transmission.** When all three replies were discarded, every trial ended in a timeout. The controller respected its three-transmission limit in all 120 trials.
 
@@ -36,7 +36,7 @@ In the baseline, 0.040 ms was the longest observation, compared with a median of
 
 ## Evidence limits and next measurement
 
-This run measures simulated PING exchanges. It does not establish Wi-Fi latency, duplicate physical actuation, or time to reconnect. The CSV has no recovery timestamps. After flashing the Pico, record 30 steady-state PINGs separately from startup, verify the onboard LED against ON and OFF acknowledgements, and time the first confirmed response after restoring connectivity.
+This run measures simulated PING exchanges. It does not establish Wi-Fi latency, duplicate physical actuation, or time to reconnect. The CSV has no recovery timestamps. See the separate hardware trials for steady-state measurements. A future run should log Wi-Fi restoration independently.
 
 ## Reproduce
 

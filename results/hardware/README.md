@@ -1,4 +1,4 @@
-# AegisLink V2 | Pico 2 W hardware results
+# AegisLink | Pico 2 W hardware results
 
 **29 December 2026 · Local Wi-Fi · Python controller and Arduino C++ endpoint**
 

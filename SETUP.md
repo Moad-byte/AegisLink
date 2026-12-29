@@ -1,4 +1,4 @@
-# AegisLink V2 + LinkRescue
+# AegisLink setup
 A single laptop controls the onboard LED of one Raspberry Pi Pico 2 W. Python runs the desktop dashboard and the Arduino sketch runs the endpoint. No breadboard is required.
 
 ## First run

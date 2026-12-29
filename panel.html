@@ -9,7 +9,7 @@
 <article><div class="line"><h2>Onboard LED</h2><button class="push" data-cmd="PING">Ping</button></div><div class="lamp" id="led">—</div><div class="controls"><button class="primary" data-cmd="ON">LED ON</button><button data-cmd="OFF">LED OFF</button></div><div id="auth"></div></article></section>
 <div hidden id="faults"><button data-cmd="LOSS">Lose one reply</button> <button data-cmd="OUTAGE">Simulate outage</button></div>
 <article><div class="line"><h2>Event log</h2><small class="push" id="count"></small></div><div class="scroll"><table><thead><tr><th>Local time</th><th>Command</th><th>Result</th><th>LED</th><th>Elapsed</th><th>Attempts</th><th>Retries</th></tr></thead><tbody id="rows"></tbody></table></div></article>
-<footer>LinkRescue · HMAC-SHA256 · Session CSV saved in experiments. Stop the local server with Ctrl+C.</footer></main>
+<footer>AegisLink · HMAC-SHA256 · Session CSV saved in experiments. Stop the local server with Ctrl+C.</footer></main>
 <script>
 const el=id=>document.getElementById(id), headers={'X-Session':location.hash.slice(1)}
 let last=[],generation=-1

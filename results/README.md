@@ -14,6 +14,6 @@ The export spans 01:36:51.465 to 01:47:26.790. Of 259 completed exchanges, 254 r
 | 01:47:10.855 | ON acknowledged | ON |
 | 01:47:14.220 | OFF acknowledged | OFF |
 
-The 20.708-second interval from the first timeout to the next ACK includes the outage and polling schedule. The time of Wi-Fi restoration was not recorded. The screenshot in the main README shows the first nine ACKs, before the interruption. The CSV provides reported LED states rather than independent optical measurements.
+The 20.708-second interval from the first timeout to the next ACK includes the outage and polling schedule. The time of Wi-Fi restoration was not recorded. The [dashboard screenshot](../docs/dashboard.webp) shows the first nine ACKs, before the interruption. The CSV provides reported LED states rather than independent optical measurements.
 
 [Hardware trials](hardware/README.md) · [Simulation](simulation/README.md)

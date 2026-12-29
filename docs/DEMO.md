@@ -1,6 +1,6 @@
 # AegisLink hardware demo
 
-[Open the silent video](AegisLink-Demo.mp4) · [Try the simulator](../README.md#run-the-demo)
+[Open the silent video](https://github.com/Moad-byte/AegisLink/raw/refs/heads/main/docs/AegisLink-Demo.mp4) · [Try the simulator](../README.md#try-it-without-hardware)
 
 | Time | What to watch |
 | --- | --- |

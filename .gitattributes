@@ -1,0 +1,5 @@
+# The two generated reports contain embedded plots. Keep the hand-written UI visible.
+results/hardware/Report.html linguist-generated=true
+results/simulation/Report.html linguist-generated=true
+firmware/AegisLink/*.ino linguist-language=C++
+firmware/AegisLink/*.h linguist-language=C++

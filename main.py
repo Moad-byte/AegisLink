@@ -41,7 +41,7 @@ class Dashboard:
         folder.mkdir(exist_ok=True)
         self.path=folder/(('sim' if link.sim else 'pico')+time.strftime('_%Y%m%d_%H%M%S.csv'))
         self.path.write_text('local_time,mode,command,result,led,elapsed_ms,transmissions\n')
-        root.title('AegisLink V2  /  LinkRescue')
+        root.title('AegisLink')
         root.configure(bg=NAVY,padx=24,pady=20)
         def label(parent,s,size,color=WHITE):
             item=tk.Label(parent,text=s,font=('Segoe UI',size,'bold'),fg=color,bg=NAVY)

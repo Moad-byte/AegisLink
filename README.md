@@ -1,58 +1,107 @@
-# AegisLink V2 + LinkRescue
+![AegisLink — authenticated wireless control for the Raspberry Pi Pico 2 W](docs/AegisLink.gif)
 
-A laptop controls the onboard LED of a Raspberry Pi Pico 2 W over Wi-Fi. The project tests how an embedded controller authenticates commands, handles lost acknowledgements and restores communication after an interruption.
+# AegisLink
 
-## Hardware demo
+**What should a controller display when a wireless device stops replying?**
 
-[**Watch the 59-second demo**](docs/AegisLink-Demo.mp4) · [Timestamp guide](docs/DEMO.md)
+In the demo, you can see the LED is off. The laptop sees five unanswered requests. AegisLink shows **`?`** until the Pico confirms its state again. That distinction matters whenever an operator has to decide whether to repeat a command.
 
-The Pico LED stays off while the dashboard shows `?`. After five timeouts and ten retries, a verified reply confirms the LED state and control resumes.
+A Python controller sends authenticated UDP commands over Wi-Fi to a Raspberry Pi Pico 2 W running Arduino C++. The onboard LED makes the result visible. You can also run the same controller against a simulated device and deliberately discard replies.
 
-[![Live Pico 2 W dashboard during the first 21 seconds of a hardware session](docs/dashboard.webp)](docs/AegisLink-Demo.mp4)
+[**Full hardware demo · 59 s**](https://github.com/Moad-byte/AegisLink/raw/refs/heads/main/docs/AegisLink-Demo.mp4) · [**Engineering report**](docs/REPORT.md) · [Try the simulator](#try-it-without-hardware) · [Board setup](SETUP.md) · [Protocol](docs/PROTOCOL.md)
 
-## Run the demo
+## Watch the link fail and recover
 
-With Python 3.9+ and Tk installed, run `08_DASHBOARD.bat` on Windows or `python dashboard_local.py` in a terminal. Enter **D** to use the simulator. Try LED ON, Lose one reply and Simulate outage. Watch the next verified heartbeat restore the reported state. Stop the server with Ctrl+C.
+[![Short hardware recording with LED control, an unknown state during timeouts, and verified recovery. Select to open the full MP4.](docs/demo-preview.gif)](https://github.com/Moad-byte/AegisLink/raw/refs/heads/main/docs/AegisLink-Demo.mp4)
 
-For hardware, follow the [board setup guide](SETUP.md), then run the same dashboard launcher and enter your board's IP address. Keep one controller active at a time. See [dashboard controls](DASHBOARD.md).
+**[Open or download the silent MP4](https://github.com/Moad-byte/AegisLink/raw/refs/heads/main/docs/AegisLink-Demo.mp4)** · [Video file](docs/AegisLink-Demo.mp4) · [Chapter guide](docs/DEMO.md)
 
-## Architecture
+| In the full video | What to look for |
+| --- | --- |
+| 00:04 | The LED lights up. The verified reply carries the state back to the dashboard. |
+| 00:21 | No verified reply arrives. The physical LED stays off while the dashboard switches to `?`. |
+| 00:36 | After five timeouts and ten retries, a verified PING confirms OFF. |
+| 00:44 | Another ON command demonstrates that control has resumed. |
 
-```mermaid
-flowchart TD
-    UI[Local browser dashboard] <-->|Loopback HTTP| W[Python command worker]
-    W --> LOG[CSV session log]
-    W <-->|Simulation| S[In-memory LED model]
-    W <-->|Authenticated UDP over Wi-Fi| P[Pico 2 W firmware]
-    P --> V[Check HMAC, boot ID and sequence]
-    V -->|New valid command| L[Set LED or read state]
-    V -->|Exact latest retry| C[Return cached ACK]
-    L --> A[Authenticated reply]
-    C --> A
-    A --> P
+## Try it without hardware
+
+From the project folder, run **`08_DASHBOARD.bat`** on Windows or use the command below with Python 3.9+ and Tk installed. Enter **`D`** when prompted and open the local URL if the browser does not launch.
+
+```bash
+python dashboard_local.py
 ```
 
-The protocol signs commands and replies with HMAC-SHA256. A boot identifier and sequence number limit replay. When a reply is lost, an identical retry of the latest command can retrieve the cached response. The controller uses bounded retries, then reports an unknown state until it gets a verified response. [Protocol details](docs/PROTOCOL.md)
+1. Select **LED ON** and wait for a verified ACK, the Pico's acknowledgement.
+2. Select **Lose one reply**. The simulator discards the first PING response. Look for two attempts and one retry in the event log.
+3. Select **Simulate outage**. All three replies are discarded. Watch the dashboard show `?` until the next successful status check restores ON.
+4. Select **LED OFF**, then **Export CSV**. Stop the server with Ctrl+C.
 
-## Results from the hardware trials
+For a real board, use a Micro-USB data cable, a private 2.4 GHz network and the [firmware setup guide](SETUP.md). USB supplies power and serial diagnostics. Commands travel over Wi-Fi.
 
-| Test | Observed result |
-|---|---|
-| Baseline | 72/72 PINGs acknowledged, median 7.355 ms |
-| Repeated control | 102/102 commands returned the requested LED state |
-| Wi-Fi interruption | Replies resumed after 3/3 observed interruptions |
-| Authentication checks | 12 probes across four cases were consistent with rejection |
-| Paced load | 555/555 PINGs on time at rates from 2 to 20 Hz |
-| Browser dashboard | 254/259 ACKs across the full session, including five PING timeouts during the interruption |
+## What happens to a lost reply?
 
-![Hardware response times at four request rates](results/hardware/load.png)
+A device can receive an ON command even if its reply never reaches the laptop. Repeating a command with a fresh sequence number would look like a new request. AegisLink resends the same authenticated message instead.
 
-Read the [hardware report](results/hardware/README.md), [dashboard validation](results/README.md) and [120-trial simulation report](results/simulation/README.md). The logs reflect one local setup. Each load level ran for 15 seconds. Maximum throughput remains unmeasured.
+```mermaid
+sequenceDiagram
+    participant PC as Python controller
+    participant Pico as Pico 2 W
+    PC->>Pico: ON · sequence 42
+    Pico->>Pico: Set LED and cache ACK 42
+    Pico--xPC: ACK 42 lost
+    PC->>Pico: Retry ON · same sequence 42
+    Pico-->>PC: Return cached ACK 42
+    PC->>PC: Verify reply and display ON
+```
 
-## Reproduce
+The example illustrates the protocol. The filmed outage involves PINGs. The [simulation results](results/simulation/README.md) isolate the effect of dropping replies.
 
-Run `python -m unittest discover -s tests -v` for nine software checks. The [setup guide](SETUP.md) covers the other launchers. After setup, use 06_SECURITY.bat for controlled checks on your own board and 07_LOAD.bat for paced PINGs. Both require the current IP. Run each separately with both dashboards closed. New logs go to experiments. Bundled results are kept separately.
+- **Session identity.** A fresh challenge retrieves the board's boot ID and last accepted sequence. A reboot changes the boot ID.
+- **Message integrity.** Both directions use HMAC-SHA256. The controller checks the session, sequence and command before accepting an ACK.
+- **Retry limit.** Each exchange gets up to three transmissions with waits of 350, 550 and 850 ms. A timeout clears the session. The next command starts by synchronizing again.
 
-## Scope and limitations
+[Read the packet formats](docs/PROTOCOL.md) · [Python controller](controller.py) · [C++ receiver](firmware/AegisLink/Protocol.h) · [Pico sketch](firmware/AegisLink/AegisLink.ino)
 
-HMAC authenticates messages without encrypting them. The prototype uses one shared key stored locally and on the board. Keep generated credentials and compiled firmware private. Use an isolated or trusted LAN. The LED retains its previous state during an outage. The prototype has no actuator safety interlock. An absent UDP reply alone cannot prove that a packet reached the board.
+## Measurements
+
+| Experiment | Observed result | Evidence |
+| --- | --- | --- |
+| Steady-state PING | 72/72 ACKs, 7.36 ms median | [Baseline log](results/hardware/data/pico_20261229_005432.csv) |
+| Alternating ON and OFF | 102/102 replies reported the requested state | [Control log](results/hardware/data/pico_20261229_010512.csv) |
+| Paced PING | 555/555 within their slots, up to 20 Hz | [Load log](results/hardware/data/load_20261229_012709.csv) |
+| Interrupted Wi-Fi | Replies resumed in all three observed trials | [Interruption log](results/hardware/data/pico_20261229_011241.csv) |
+| One simulated reply lost | 30/30 recovered on the second send | [Simulation log](results/simulation/simulation_20261228_015928.csv) |
+
+![All 555 round-trip measurements by rate, with the maximum marked in amber](results/load-trace.svg)
+
+**The slower replies changed most.** From 2 to 20 Hz the median rose by 0.68 ms, while the 95th percentile rose by 6.09 ms. Each rate ran once for 15 seconds on one local network. The highest tested rate was 20 Hz.
+
+[**Read the full engineering report**](docs/REPORT.md) · [Hardware](results/hardware/README.md) · [Browser session](results/README.md) · [Simulation](results/simulation/README.md)
+
+## Reproduce the checks
+
+```bash
+python -m unittest discover -s tests -v
+python results/trace.py
+```
+
+The first command runs nine software checks. The second validates the load and browser logs and rebuilds both SVG figures using the Python standard library. For the native C++ comparison, see [host interoperability](docs/PROTOCOL.md#validation).
+
+| Task | Entry point |
+| --- | --- |
+| Run the desktop simulator | `01_START_DEMO.bat` |
+| Configure and test the Pico | `02_CONFIGURE.bat` → flash firmware → `03_LIVE.bat` |
+| Run 120 simulated trials | `05_EXPERIMENT.bat` |
+| Check your board's handling of invalid requests | `06_SECURITY.bat` |
+| Run four paced PING trials | `07_LOAD.bat` |
+| Launch the [browser dashboard](DASHBOARD.md) | `08_DASHBOARD.bat` |
+
+Use one controller at a time. New logs go to `experiments/`. Archived measurements live in `results/`.
+
+## Limits
+
+HMAC authenticates messages. Their contents remain visible. Keep the shared key and generated `secrets.h` private. A timeout leaves command execution uncertain. The LED holds its previous value during link loss. This prototype lacks command expiry and an independent safety interlock. Keep it on a trusted test network and use the LED as the output.
+
+## License
+
+[MIT License](LICENSE) · Copyright © 2026 Moad-byte
