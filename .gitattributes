@@ -1,5 +1,11 @@
-# The two generated reports contain embedded plots. Keep the hand-written UI visible.
-results/hardware/Report.html linguist-generated=true
-results/simulation/Report.html linguist-generated=true
-firmware/AegisLink/*.ino linguist-language=C++
-firmware/AegisLink/*.h linguist-language=C++
+# Exclude generated experimental reports
+**/Report.html linguist-generated=true
+**/Report.html linguist-detectable=false
+
+# Identify embedded firmware as C++
+*.ino linguist-language=C++
+*.h linguist-language=C++
+*.cpp linguist-language=C++
+
+# Identify Python source files
+*.py linguist-language=Python
